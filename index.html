@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gold Grows">
+<meta name="theme-color" content="#FF6B9D">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Gold Grows</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Nunito',sans-serif;background:#FFF8F0;color:#2D2D2D;min-height:100vh;overflow-x:hidden}
+.nav{position:fixed;top:0;left:0;right:0;background:#fff;border-bottom:3px solid #FFE4EF;display:flex;padding:6px 6px 8px;z-index:500;box-shadow:0 4px 16px rgba(255,107,157,.15);gap:4px}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;padding:6px 4px 4px;font-family:'Nunito',sans-serif;touch-action:manipulation;border-radius:14px;transition:all .2s}
+.nb.active{background:#FFE4EF}
+.ni{font-size:28px;line-height:1;transition:transform .25s}
+.nl{font-size:9px;font-weight:800;color:#CCC;text-transform:uppercase;letter-spacing:.3px}
+.nb.active .nl{color:#E91E8C}
+.nb.active .ni{transform:scale(1.15) translateY(-1px)}
+.app{max-width:430px;margin:0 auto;padding:76px 0 20px}
+.page{display:none}.page.active{display:block}
+.hero-scene{background:linear-gradient(135deg,#FFD6E8,#FFE8CC,#D6EEFF);border-radius:28px;padding:28px 20px 24px;margin:0 20px 20px;position:relative;overflow:hidden;min-height:180px;border:2px solid rgba(255,107,157,.15)}
+.hero-clouds{position:absolute;top:12px;right:14px;font-size:36px;opacity:.4;letter-spacing:-4px}
+.hero-stars{position:absolute;top:10px;left:14px;font-size:16px;opacity:.6;letter-spacing:2px}
+.hero-name{font-family:'Fredoka One',cursive;font-size:36px;color:#E91E8C;text-align:center;margin-top:10px}
+.hero-age{text-align:center;font-size:15px;font-family:'Fredoka One',cursive;color:#E91E8C;background:white;display:inline-block;padding:6px 18px;border-radius:50px;margin-top:6px;box-shadow:0 3px 12px rgba(255,107,157,.2)}
+.hero-center{text-align:center}
+.sec-title{font-family:'Fredoka One',cursive;font-size:22px;color:#2D2D2D;margin:20px 20px 12px;display:flex;align-items:center;gap:8px}
+.act-card{border-radius:24px;padding:20px;margin:0 20px 14px;position:relative;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.act-card::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.2)}
+.act-area{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;padding:3px 10px;border-radius:50px;background:rgba(255,255,255,.4);display:inline-block;margin-bottom:8px}
+.act-emoji{font-size:48px;float:right;margin:-4px -4px 8px 12px}
+.act-title{font-family:'Fredoka One',cursive;font-size:22px;color:#fff;margin-bottom:8px;line-height:1.2}
+.act-preview{font-size:13px;color:rgba(255,255,255,.9);line-height:1.5;font-weight:600;margin-bottom:12px}
+.act-preview{font-size:13px;color:rgba(255,255,255,.9);line-height:1.5;font-weight:600;margin-bottom:12px}.act-btn{background:rgba(255,255,255,.9);border:none;border-radius:50px;padding:10px 20px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.act-btn{background:rgba(255,255,255,.9);border:none;border-radius:50px;padding:10px 20px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;touch-action:manipulation;display:inline-block}
+.act-card:active{transform:scale(0.98);transition:transform .1s}
+.sum-stat:hover{box-shadow:0 4px 18px rgba(167,139,250,.25)}
+.sum-stat:active{transform:scale(0.97)}
+.mile-item:active{transform:scale(0.98)}
+.act-dur{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.3);padding:4px 10px;border-radius:50px;font-size:11px;font-weight:800;color:white}
+.c-rose{background:linear-gradient(135deg,#FF6B9D,#FF3D7F)}
+.c-peach{background:linear-gradient(135deg,#FFB347,#FF8C00)}
+.c-mint{background:linear-gradient(135deg,#4ECDC4,#26A69A)}
+.c-sky{background:linear-gradient(135deg,#60B4FF,#2196F3)}
+.c-green{background:linear-gradient(135deg,#6BCB77,#43A047)}
+.c-lav{background:linear-gradient(135deg,#A78BFA,#7C3AED)}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:800;display:none;align-items:flex-end;justify-content:center}
+.modal-ov.show{display:flex}
+.modal-bx{background:white;border-radius:28px 28px 0 0;padding:28px 24px 40px;max-width:430px;width:100%;max-height:88vh;overflow-y:auto;animation:su .3s cubic-bezier(.34,1.56,.64,1);position:relative}
+@keyframes su{0%{transform:translateY(100%)}100%{transform:translateY(0)}}
+.mhdl{width:40px;height:4px;background:#F0F0F0;border-radius:2px;margin:0 auto 20px}
+.mcls{position:absolute;top:20px;right:20px;background:#F5F5F5;border:none;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mwhy{background:#FFFBDD;border-radius:16px;padding:14px 16px;margin-bottom:14px;border-left:4px solid #FFD93D}
+.mstep{display:flex;gap:12px;margin-bottom:10px;align-items:flex-start}
+.snum{width:28px;height:28px;border-radius:50%;background:#FFE4EF;color:#E91E8C;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.mtip{background:#E0FAF9;border-radius:14px;padding:12px 14px;margin-bottom:20px;display:flex;gap:10px}
+.mdone{background:linear-gradient(135deg,#FF6B9D,#E91E8C);color:white;border:none;border-radius:50px;padding:16px;font-family:'Fredoka One',cursive;font-size:18px;cursor:pointer;width:100%;box-shadow:0 4px 16px rgba(255,107,157,.4)}
+.mile-area{margin:0 20px 20px}
+.mile-title{font-family:'Fredoka One',cursive;font-size:18px;color:#2D2D2D;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.mile-prog{height:8px;background:#F0F0F0;border-radius:4px;margin-bottom:12px;overflow:hidden}
+.mile-bar{height:100%;border-radius:4px;transition:width .5s}
+.mile-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:white;border-radius:16px;margin-bottom:8px;box-shadow:0 2px 10px rgba(0,0,0,.05);cursor:pointer;touch-action:manipulation}
+.mile-item.done{background:linear-gradient(135deg,#E8F8EA,#F0FFF2)}
+.mile-chk{width:32px;height:32px;border-radius:50%;border:2.5px solid #DDD;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.mile-item.done .mile-chk{background:#6BCB77;border-color:#6BCB77;color:white}
+.mile-nm{font-size:14px;font-weight:700;color:#2D2D2D;flex:1}
+.mile-item.done .mile-nm{color:#43A047;text-decoration:line-through;opacity:.8}
+.mile-ag{font-size:11px;color:#BBB;font-weight:600}
+.tip-card{border-radius:22px;padding:18px;margin:0 20px 14px;cursor:pointer;touch-action:manipulation}
+.sum-hero{background:linear-gradient(135deg,#A78BFA,#7C3AED);border-radius:24px;padding:24px;margin:20px;color:white;text-align:center}
+.sum-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px}
+.sum-stat{background:white;border-radius:18px;padding:14px 10px;text-align:center;box-shadow:0 2px 12px rgba(167,139,250,.15)}
+.sum-sv{font-family:'Fredoka One',cursive;font-size:28px;color:#A78BFA}
+.sum-sl{font-size:10px;font-weight:800;color:#BBB;text-transform:uppercase;margin-top:2px}
+.sum-card{background:white;border-radius:20px;padding:18px;margin:0 20px 14px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.sum-ct{font-family:'Fredoka One',cursive;font-size:17px;color:#2D2D2D;margin-bottom:10px}
+.sum-it{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.sum-dot{width:8px;height:8px;border-radius:50%;background:#A78BFA;flex-shrink:0;margin-top:5px}
+.sum-tx{font-size:13px;color:#555;line-height:1.55;font-weight:600}
+#toast{position:fixed;top:84px;left:50%;transform:translateX(-50%);background:#2D2D2D;color:white;padding:12px 22px;border-radius:50px;font-size:13px;font-weight:800;z-index:9000;opacity:0;transition:opacity .3s;white-space:nowrap;pointer-events:none}
+
+.dev-hero{background:linear-gradient(135deg,#FF6B9D,#C2185B);border-radius:0 0 26px 26px;padding:20px 20px 26px;margin:-1px -14px 20px;color:#fff;position:relative;overflow:hidden;padding-left:20px;padding-right:20px}
+.dev-week-sel{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.15);border-radius:16px;padding:12px 16px;margin-bottom:16px;touch-action:manipulation}
+.dev-week-btn{background:rgba(255,255,255,.25);border:none;color:white;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.dev-week-label{font-family:'Fredoka One',cursive;font-size:22px;color:white;text-align:center}
+.dev-week-sub{font-size:12px;opacity:.8;font-weight:600;text-align:center;margin-top:2px}
+.dev-section{background:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 2px 14px rgba(255,107,157,.07)}
+.dev-sec-title{font-family:'Fredoka One',cursive;font-size:18px;color:#2D2D2D;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.dev-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #FFF0F5}
+.dev-item:last-child{border:none}
+.dev-item-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.dev-item-title{font-size:14px;font-weight:800;color:#2D2D2D;margin-bottom:3px}
+.dev-item-text{font-size:13px;color:#555;line-height:1.6;font-weight:600}
+.faq-search-wrap{position:relative;margin:0 20px 14px}
+.faq-search{width:100%;padding:13px 16px 13px 46px;border-radius:50px;border:2px solid #FFE4EF;font-family:'Nunito',sans-serif;font-size:14px;font-weight:600;outline:none;background:#fff;transition:border-color .2s}
+.faq-search:focus{border-color:#FF6B9D}
+.faq-si{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:18px;opacity:.35}
+.faq-cats{display:flex;gap:7px;overflow-x:auto;padding:0 20px 4px;margin-bottom:14px;scrollbar-width:none}
+.faq-cats::-webkit-scrollbar{display:none}
+.fchip{padding:7px 14px;border-radius:50px;background:#fff;border:2px solid #F0F0F0;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;color:#9E9E9E;flex-shrink:0;touch-action:manipulation}
+.fchip.active{background:#FF6B9D;border-color:#FF6B9D;color:#fff}
+.faq-list{padding:0 20px}
+.faq-item{background:#fff;border-radius:16px;margin-bottom:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.faq-q{width:100%;text-align:left;background:none;border:none;padding:14px 16px;cursor:pointer;font-family:'Nunito',sans-serif;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;touch-action:manipulation}
+.faq-badge{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:2px 8px;border-radius:50px;margin-bottom:4px;display:inline-block}
+.faq-qtext{font-size:14px;font-weight:800;color:#2D2D2D;line-height:1.35;text-align:left}
+.faq-tog{font-size:20px;flex-shrink:0;color:#FFB3CC;transition:transform .2s}
+.faq-tog.open{transform:rotate(45deg);color:#FF6B9D}
+.faq-ans{display:none;padding:0 16px 16px;font-size:13px;color:#333;line-height:1.8;font-weight:600;border-top:1px solid #FFF0F5}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <button class="nb active" onclick="sp('home',this)"><span class="ni">&#127800;</span><span class="nl">Today</span></button>
+  <button class="nb" onclick="sp('miles',this)"><span class="ni">&#11088;</span><span class="nl">Miles</span></button>
+  <button class="nb" onclick="sp('dev',this)"><span class="ni">&#128118;</span><span class="nl">Baby at</span></button>
+  <button class="nb" onclick="sp('tips',this)"><span class="ni">&#129504;</span><span class="nl">Tips</span></button>
+  <button class="nb" onclick="sp('faq',this)"><span class="ni">&#128218;</span><span class="nl">FAQ</span></button>
+  <button class="nb" onclick="sp('sum',this)"><span class="ni">&#127775;</span><span class="nl">Progress</span></button>
+</nav>
+<div class="app">
+
+<div class="page active" id="page-home">
+  <div class="hero-scene">
+    <div class="hero-clouds">&#9729;&#9729;</div>
+    <div class="hero-stars">&#11088; &#10024; &#11088;</div>
+    <div style="font-size:72px;text-align:center;filter:drop-shadow(0 4px 8px rgba(255,107,157,.3))">&#128118;</div>
+    <div class="hero-center">
+      <div class="hero-name">Gold</div>
+      <div class="hero-age" id="ageDisplay">Loading...</div>
+    </div>
+  </div>
+  <div class="sec-title"><span>&#127774;</span> Today's activities</div>
+  <div id="todayActs"></div>
+</div>
+
+<div class="page" id="page-miles">
+  <div class="hero-scene" style="background:linear-gradient(135deg,#E4FFE4,#FFF0E4,#E4F0FF);min-height:120px;padding:20px;margin:0 20px 20px">
+    <div style="font-size:56px;text-align:center">&#127937;</div>
+    <div class="hero-center"><div class="hero-name" style="color:#43A047;font-size:28px">Milestones</div><div class="hero-age" style="color:#43A047">Tap to mark what Gold has done!</div></div>
+  </div>
+  <div id="milesContent"></div>
+</div>
+
+<div class="page" id="page-tips">
+  <div class="hero-scene" style="background:linear-gradient(135deg,#EDE9FE,#E4F0FF,#FFF0E4);min-height:120px;padding:20px;margin:0 20px 20px">
+    <div style="font-size:56px;text-align:center">&#129504;</div>
+    <div class="hero-center"><div class="hero-name" style="color:#7C3AED;font-size:28px">Development</div><div class="hero-age" style="color:#7C3AED">By area of growth</div></div>
+  </div>
+  <div id="tipsContent"></div>
+</div>
+
+<div class="page" id="page-dev">
+  <div class="dev-hero">
+    <div style="font-size:13px;font-weight:800;opacity:.8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">Your baby at</div>
+    <div class="dev-week-sel">
+      <button class="dev-week-btn" onclick="changeDevWeek(-1)">&#8249;</button>
+      <div><div class="dev-week-label" id="devWeekLabel">6 weeks</div><div class="dev-week-sub" id="devWeekSub">1 month 1 week old</div></div>
+      <button class="dev-week-btn" onclick="changeDevWeek(1)">&#8250;</button>
+    </div>
+  </div>
+  <div style="padding:0 14px" id="devContent"></div>
+</div>
+
+<div class="page" id="page-faq">
+  <div class="hero-scene" style="background:linear-gradient(135deg,#EDE9FE,#E4F0FF,#FFF0E4);min-height:100px;padding:20px;margin:0 20px 20px">
+    <div style="font-size:48px;text-align:center">&#128218;</div>
+    <div class="hero-center"><div class="hero-name" style="color:#7C3AED;font-size:26px">Baby FAQ</div><div class="hero-age" style="color:#7C3AED">Everything you need to know</div></div>
+  </div>
+  <div class="faq-search-wrap"><span class="faq-si">&#128269;</span><input class="faq-search" id="faqQ" placeholder="Search questions..." oninput="filterFAQ(this.value)"></div>
+  <div class="faq-cats" id="faqCats"></div>
+  <div class="faq-list" id="faqList"></div>
+</div>
+
+<div class="page" id="page-sum">
+  <div style="padding:20px 0 0">
+    <div class="sum-hero">
+      <div style="font-size:12px;font-weight:800;opacity:.8;text-transform:uppercase;margin-bottom:6px" id="sumWeek">This week</div>
+      <div style="font-family:'Fredoka One',cursive;font-size:26px;margin-bottom:4px">Gold's progress</div>
+      <div style="font-size:13px;opacity:.85;font-weight:600" id="sumAge">Loading...</div>
+    </div>
+  </div>
+  <div class="sum-stats">
+    <div class="sum-stat" style="cursor:pointer;touch-action:manipulation" onclick="sp('home',document.querySelectorAll('.nb')[0])"><div class="sum-sv" id="sumActs">0</div><div class="sum-sl">Activities</div></div>
+    <div class="sum-stat" style="cursor:pointer;touch-action:manipulation" onclick="sp('miles',document.querySelectorAll('.nb')[1])"><div class="sum-sv" id="sumMiles">0</div><div class="sum-sl">Milestones</div></div>
+    <div class="sum-stat" style="cursor:pointer;touch-action:manipulation" onclick="sp('home',document.querySelectorAll('.nb')[0])"><div class="sum-sv" id="sumDays">0</div><div class="sum-sl">Days active</div></div>
+  </div>
+  <div id="sumContent"></div>
+</div>
+</div>
+
+<div class="modal-ov" id="actMod" onclick="if(event.target===this)closeMod()">
+  <div class="modal-bx">
+    <div class="mhdl"></div>
+    <button class="mcls" onclick="closeMod()">&#10005;</button>
+    <div style="font-size:64px;text-align:center;margin-bottom:12px" id="mEm">&#127774;</div>
+    <div style="text-align:center;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px" id="mAr"></div>
+    <div style="font-family:'Fredoka One',cursive;font-size:28px;color:#2D2D2D;text-align:center;margin-bottom:16px;line-height:1.2" id="mTt"></div>
+    <div class="mwhy"><div style="font-size:11px;font-weight:800;color:#B8860B;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">&#128161; Why this matters</div><div style="font-size:14px;color:#555;line-height:1.6;font-weight:600" id="mWh"></div></div>
+    <div style="margin-bottom:14px"><div style="font-size:14px;font-weight:800;color:#2D2D2D;margin-bottom:10px;display:flex;align-items:center;gap:6px"><span>&#128203;</span> How to do it</div><div id="mSt"></div></div>
+    <div class="mtip"><div style="font-size:20px;flex-shrink:0">&#128140;</div><div style="font-size:13px;color:#2D2D2D;line-height:1.55;font-weight:600" id="mTp"></div></div>
+    <button class="mdone" onclick="markDone()">&#10003; We did this!</button>
+  </div>
+</div>
+
+<div class="modal-ov" id="tipMod" onclick="if(event.target===this)document.getElementById('tipMod').classList.remove('show')">
+  <div class="modal-bx" style="padding:28px 24px 40px">
+    <div class="mhdl"></div>
+    <button class="mcls" onclick="document.getElementById('tipMod').classList.remove('show')">&#10005;</button>
+    <div style="font-size:52px;text-align:center;margin-bottom:10px" id="tpIc">&#129504;</div>
+    <div style="text-align:center;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px" id="tpAr"></div>
+    <div style="font-family:'Fredoka One',cursive;font-size:24px;color:#2D2D2D;text-align:center;margin-bottom:16px" id="tpTt"></div>
+    <div id="tpIt"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script>
+var B=new Date('2026-02-05');
+function aD(){return Math.floor((new Date()-B)/864e5);}
+function aW(){return Math.floor(aD()/7);}
+function fA(){var d=aD(),m=Math.floor(d/30.44),w=Math.round((d-m*30.44)/7);if(d<7)return d+' day'+(d!==1?'s':'')+' old';if(m===0){var k=Math.floor(d/7);return k+' week'+(k!==1?'s':'')+' old';}if(w===0)return m+' month'+(m!==1?'s':'')+' old';return m+' month'+(m!==1?'s':'')+' '+w+' week'+(w!==1?'s':'')+' old';}
+document.getElementById('ageDisplay').textContent=fA();
+document.getElementById('sumAge').textContent=fA();
+var dn=JSON.parse(localStorage.getItem('gd')||'[]');
+var ms=JSON.parse(localStorage.getItem('gm')||'{}');
+var sk=JSON.parse(localStorage.getItem('gs')||'[]');
+function sD(){try{localStorage.setItem('gd',JSON.stringify(dn));}catch(e){}}
+function sM(){try{localStorage.setItem('gm',JSON.stringify(ms));}catch(e){}}
+function sS(){try{localStorage.setItem('gs',JSON.stringify(sk));}catch(e){}}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';clearTimeout(t._t);t._t=setTimeout(function(){t.style.opacity='0';},2500);}
+function sp(n,btn){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});document.getElementById('page-'+n).classList.add('active');btn.classList.add('active');if(n==='sum')rSum();if(n==='dev')rDev();if(n==='faq'){renderFAQCats();filterFAQ(document.getElementById('faqQ').value);}}
+
+var ACTS=[
+  {id:'a1',w:[0,52],area:'Bonding',col:'c-rose',em:'&#129331;',dur:'10-15 min',title:'Skin-to-skin cuddles',prev:'The most powerful thing you can do right now.',why:"Skin-to-skin contact regulates your baby's heart rate, temperature, and breathing. It releases oxytocin in both of you, building the deepest bond possible.",steps:['Find a comfortable chair or bed','Undress Gold down to her nappy','Place her on your bare chest tummy down','Cover you both with a light blanket','Stay still and breathe slowly together'],tip:'Even 10 minutes of skin-to-skin has measurable effects on stress hormones. Try to do this once daily.'},
+  {id:'a2',w:[0,52],area:'Vision',col:'c-sky',em:'&#128064;',dur:'2-3 min',title:'Black and white gazing',prev:'Her visual brain is wiring up right now.',why:'Newborns can only see about 25-30cm clearly. High-contrast patterns are the most stimulating visual input for their developing visual cortex.',steps:['Hold a black and white card 25-30cm from her face','Let her focus','Slowly move it side to side','Watch her eyes track the movement','Keep sessions short - 2 minutes is plenty'],tip:'You can make your own black and white cards from paper. Stripes, checkers, and spirals are all great patterns.'},
+  {id:'a3',w:[0,52],area:'Language',col:'c-peach',em:'&#127926;',dur:'Any time',title:'Narrate your world',prev:'Every word you say is building her brain.',why:'Language development begins at birth. Babies exposed to more words show significantly larger vocabularies at age 5.',steps:['Describe everything out loud as you go about your day','Use a warm sing-song voice','Slow down your speech slightly','Pause and look at her as you talk','Name objects, actions, and feelings'],tip:'You cannot talk too much to a baby. The more words she hears in a warm context, the better.'},
+  {id:'a4',w:[0,52],area:'Motor',col:'c-mint',em:'&#129317;',dur:'1-3 min',title:'Tummy time',prev:'Building the muscles for every milestone ahead.',why:'Tummy time strengthens neck, shoulder, and core muscles needed for rolling, sitting, crawling and walking.',steps:['Wait 30 mins after a feed','Use a rolled blanket under her chest if needed','Get to her eye level with a toy or your face','Start with 1-2 minutes','Build up as she gets stronger'],tip:"If she hates it try tummy time on your chest instead. Your heartbeat makes it much more tolerable."},
+  {id:'a5',w:[0,52],area:'Sensory',col:'c-lav',em:'&#129303;',dur:'5-10 min',title:'Gentle baby massage',prev:'Touch is her first language.',why:'Baby massage reduces cortisol, aids digestion, improves sleep quality, and strengthens the nervous system.',steps:['Choose a calm moment - after bath is ideal','Warm your hands by rubbing them together','Use slow strokes on her arms from shoulder to hand','Stroke her legs from hip to foot','Gently circle her tummy clockwise'],tip:'Watch her face. If she turns away or fusses she has had enough. Follow her lead completely.'},
+  {id:'a6',w:[3,52],area:'Social',col:'c-green',em:'&#128522;',dur:'5 min',title:'Smile and wait game',prev:'Her first social conversation.',why:'When you smile and wait for Gold to respond you are teaching her the fundamental structure of conversation.',steps:['Get close - about 25cm from her face','Give her a big slow smile','Hold it and wait - up to 30 seconds','When she responds smile again enthusiastically','Repeat back and forth'],tip:'The waiting is the most important part. Babies need extra time to process and respond.'},
+  {id:'a7',w:[0,52],area:'Bonding',col:'c-rose',em:'&#127800;',dur:'Any time',title:'Sing the same song',prev:'Repetition is how babies learn.',why:'When you sing the same song every day babies begin to anticipate it. This builds memory, pattern recognition, and emotional security.',steps:['Choose one simple song you love','Sing it at the same moment each day','Use the same melody every time','Make eye contact as you sing','Let her watch your mouth move'],tip:'The song does not have to be a lullaby. Whatever you enjoy singing most is perfect.'},
+  {id:'a8',w:[4,52],area:'Motor',col:'c-mint',em:'&#128692;',dur:'2 min',title:'Bicycle legs',prev:'Building coordination and easing digestion.',why:'Gentle bicycle movements build motor coordination, strengthen hip flexors, and stimulate the digestive system.',steps:['Lay Gold on her back','Hold her ankles gently','Bring one knee toward her tummy','Alternate legs in a smooth cycling motion','Do 10 full cycles then rest'],tip:'Make it fun with sounds. She will start to smile when she recognises the pattern.'},
+  {id:'a9',w:[4,52],area:'Vision',col:'c-sky',em:'&#128247;',dur:'5 min',title:'Mirror face time',prev:'Faces are the most fascinating thing in her world.',why:'Babies are biologically wired to study faces. Mirror play develops social brain circuits and visual tracking simultaneously.',steps:['Hold Gold facing a mirror','Point to her reflection and say her name','Make slow expressions','Watch her react','Move her gently and watch her track the movement'],tip:'She does not recognise herself yet - that comes around 18 months. But she is fascinated by the other baby.'},
+  {id:'a10',w:[6,52],area:'Language',col:'c-peach',em:'&#128172;',dur:'Any time',title:'Copy her sounds',prev:'Showing her voice has power.',why:"When you copy your baby's sounds and pause she learns that communication is a two-way exchange.",steps:['Listen for when Gold makes a sound','Copy the exact sound back to her','Then pause and wait','She will likely make another sound - copy that','Keep going back and forth as long as she wants'],tip:'This works best if you lean in close and make eye contact.'},
+  {id:'a11',w:[8,52],area:'Motor',col:'c-green',em:'&#127381;',dur:'5 min',title:'Reaching practice',prev:'Teaching her hands are tools.',why:'Intentional reaching develops hand-eye coordination and the understanding that she can act on her world.',steps:['Hold a bright toy about 20cm above her chest','Move it slowly so she can track it','Lower it just within reach','Wait and give her time to extend her arms','Celebrate when she touches it'],tip:'The reaching effort is where the learning happens. Do not place the toy in her hand.'},
+  {id:'a12',w:[8,52],area:'Social',col:'c-rose',em:'&#128514;',dur:'Any time',title:'Laugh together',prev:'The best brain exercise there is.',why:'Shared laughter builds social reward circuits in the brain and lays the foundation for humour and connection.',steps:['Try blowing raspberries on her tummy','Make silly sounds and funny faces','Lift her and bring her nose to yours','Bounce her gently on your knee','When she laughs pause and do it again immediately'],tip:'Around 3-4 months she will laugh out loud for the first time. Keep experimenting.'},
+];
+
+function getTodayActs(){
+  var w=aW();
+  var el=ACTS.filter(function(a){return w>=a.w[0]&&w<=a.w[1];});
+  var t=new Date(),seed=t.getFullYear()*10000+(t.getMonth()+1)*100+t.getDate();
+  function sr(s){var x=Math.sin(s)*10000;return x-Math.floor(x);}
+  var sh=el.slice();
+  for(var i=sh.length-1;i>0;i--){var j=Math.floor(sr(seed+i)*(i+1));var tmp=sh[i];sh[i]=sh[j];sh[j]=tmp;}
+  return sh.slice(0,5);
+}
+
+var todayActs=getTodayActs(),curAct=null;
+function getTC(c){var m={'c-rose':'#E91E8C','c-peach':'#E65100','c-mint':'#00695C','c-sky':'#1565C0','c-green':'#2E7D32','c-lav':'#7C3AED'};return m[c]||'#E91E8C';}
+
+function rToday(){
+  var today=new Date().toDateString();
+  var html='';
+  todayActs.forEach(function(a){
+    var isDone=dn.indexOf(today+'_'+a.id)>=0;
+    var div=document.createElement('div');
+    div.className='act-card '+a.col;
+    div.style.cursor='pointer';
+    div.style.touchAction='manipulation';
+    if(isDone)div.style.opacity='0.65';
+    div.setAttribute('onclick','openAct('+JSON.stringify(a.id)+')');
+    div.innerHTML='<div class="act-dur">&#9201; '+a.dur+'</div>'
+      +'<div class="act-area">'+a.area+'</div>'
+      +'<span class="act-emoji">'+a.em+'</span>'
+      +'<div class="act-title">'+a.title+'</div>'
+      +'<div class="act-preview">'+a.prev+'</div>'
+      +'<div class="act-btn" style="color:'+getTC(a.col)+'">'+( isDone?'&#10003; Done! View again':'&#9654; Go!')+'</div>';
+    document.getElementById('todayActs').appendChild(div);
+  });
+}
+
+function openAct(id){
+  var a=ACTS.find(function(x){return x.id===id;});
+  if(!a)return;curAct=a;
+  document.getElementById('mEm').innerHTML=a.em;
+  document.getElementById('mAr').textContent=a.area;
+  document.getElementById('mAr').style.color=getTC(a.col);
+  document.getElementById('mTt').textContent=a.title;
+  document.getElementById('mWh').textContent=a.why;
+  document.getElementById('mTp').textContent=a.tip;
+  document.getElementById('mSt').innerHTML=a.steps.map(function(s,i){return '<div class="mstep"><div class="snum">'+(i+1)+'</div><div style="font-size:13px;color:#555;line-height:1.55;font-weight:600;padding-top:4px">'+s+'</div></div>';}).join('');
+  document.getElementById('actMod').classList.add('show');
+}
+function closeMod(){document.getElementById('actMod').classList.remove('show');}
+function markDone(){
+  var today=new Date().toDateString(),key=today+'_'+curAct.id;
+  if(dn.indexOf(key)<0){dn.push(key);sD();if(sk.indexOf(today)<0){sk.push(today);sS();}toast('Great job! &#127775;');}
+  closeMod();rToday();
+}
+
+var MILES={
+  motor:{color:'#4ECDC4',icon:'&#129299;',label:'Motor skills',items:[{id:'m1',n:'Lifts head during tummy time',a:'0-4 weeks'},{id:'m2',n:'Holds head up briefly when held',a:'4-6 weeks'},{id:'m3',n:'Smiles socially at your face',a:'6-8 weeks'},{id:'m4',n:'Tracks a moving object with eyes',a:'6-10 weeks'},{id:'m5',n:'Holds head steady when upright',a:'3-4 months'},{id:'m6',n:'Brings hands to mouth',a:'2-4 months'},{id:'m7',n:'Reaches for objects deliberately',a:'3-5 months'},{id:'m8',n:'Rolls front to back',a:'3-5 months'},{id:'m9',n:'Rolls back to front',a:'4-6 months'},{id:'m10',n:'Sits with support',a:'4-5 months'}]},
+  language:{color:'#FFB347',icon:'&#128172;',label:'Language',items:[{id:'l1',n:'Startles at loud sounds',a:'0-1 month'},{id:'l2',n:'Calms to familiar voices',a:'0-2 weeks'},{id:'l3',n:'Coos and makes vowel sounds',a:'6-8 weeks'},{id:'l4',n:'Laughs out loud',a:'3-4 months'},{id:'l5',n:'Turns toward a sound source',a:'3-4 months'},{id:'l6',n:'Babbles with consonants',a:'4-6 months'},{id:'l7',n:'Responds to her own name',a:'5-6 months'},{id:'l8',n:'Imitates sounds and expressions',a:'4-5 months'}]},
+  social:{color:'#FF6B9D',icon:'&#128522;',label:'Social & emotional',items:[{id:'s1',n:'Makes eye contact',a:'0-2 weeks'},{id:'s2',n:'First social smile',a:'6-8 weeks'},{id:'s3',n:'Recognises your face',a:'1-2 months'},{id:'s4',n:'Shows excitement - arm waving',a:'2-3 months'},{id:'s5',n:'Enjoys looking in a mirror',a:'2-3 months'},{id:'s6',n:'Laughs in response to play',a:'3-4 months'},{id:'s7',n:'Shows preference for familiar people',a:'3-4 months'},{id:'s8',n:'Notices when a stranger appears',a:'4-6 months'}]},
+  cognitive:{color:'#A78BFA',icon:'&#129504;',label:'Cognitive',items:[{id:'c1',n:'Focuses on faces at close range',a:'0-2 weeks'},{id:'c2',n:'Follows moving objects with eyes',a:'4-8 weeks'},{id:'c3',n:'Looks for the source of a sound',a:'2-3 months'},{id:'c4',n:'Shows interest in own hands',a:'2-3 months'},{id:'c5',n:'Examines objects with eyes',a:'3-4 months'},{id:'c6',n:'Anticipates familiar routines',a:'3-4 months'},{id:'c7',n:'Drops something to watch it fall',a:'4-5 months'}]}
+};
+
+function rMiles(){
+  var html='';
+  Object.keys(MILES).forEach(function(k){
+    var ar=MILES[k],dc=ar.items.filter(function(m){return ms[m.id];}).length,pct=Math.round(dc/ar.items.length*100);
+    html+='<div class="mile-area"><div class="mile-title"><span>'+ar.icon+'</span>'+ar.label+' <span style="font-size:13px;color:#BBB;font-family:Nunito,sans-serif;font-weight:700">('+dc+'/'+ar.items.length+')</span></div><div class="mile-prog"><div class="mile-bar" style="width:'+pct+'%;background:'+ar.color+'"></div></div>';
+    ar.items.forEach(function(m){var d=!!ms[m.id];html+='<div class="mile-item'+(d?' done':'')+'" onclick="tMile(\''+m.id+'\')"><div class="mile-chk">'+(d?'&#10003;':'')+'</div><div class="mile-nm">'+m.n+'</div><div class="mile-ag">'+m.a+'</div></div>';});
+    html+='</div>';
+  });
+  document.getElementById('milesContent').innerHTML=html;
+}
+function tMile(id){if(ms[id]){delete ms[id];}else{ms[id]=Date.now();toast('Milestone unlocked! &#127775;');}sM();rMiles();uStats();}
+
+var TIPS=[
+  {ic:'&#129299;',col:'linear-gradient(135deg,#4ECDC4,#26A69A)',ar:'Motor development',sub:'Building strength and coordination step by step.',pills:['Tummy time daily','Reaching practice','Rolling','Sitting'],items:[{t:'Why tummy time is non-negotiable',tx:'Every minute builds neck, shoulder, and core muscles. Start at 1-2 minutes and build to 30 minutes daily by 3 months.'},{t:'How to encourage reaching',tx:'Place toys just beyond easy reach. The stretch and effort is exactly where the motor learning happens.'},{t:'Rolling is coming',tx:'Front-to-back rolling typically comes first around 3-4 months. Place a toy to one side during tummy time to motivate turning.'},{t:'Signs she is ready to sit',tx:'Around 4-5 months she will try to pull herself forward. Begin supported sitting in your lap.'}]},
+  {ic:'&#128172;',col:'linear-gradient(135deg,#FFB347,#E65100)',ar:'Language development',sub:'Every conversation builds her vocabulary.',pills:['Talk constantly','Copy her sounds','Read together','Name everything'],items:[{t:'The 30 million word gap',tx:'Babies who hear more words from caregivers show significantly larger vocabularies by age 3. Responsive back-and-forth conversation counts most.'},{t:'How to converse with a newborn',tx:'Copy her sounds then pause and wait. She responds. Then you respond. This teaches her the fundamental structure of all communication.'},{t:'Reading at this age',tx:'Read anything aloud. The words matter less than the rhythm and tone of your voice and the shared attention.'},{t:'Emotional vocabulary',tx:'Name her feelings as they happen. This emotional labelling builds emotional intelligence that lasts a lifetime.'}]},
+  {ic:'&#128522;',col:'linear-gradient(135deg,#FF6B9D,#C2185B)',ar:'Social & emotional',sub:'The attachment you build now is foundational.',pills:['Respond quickly','Eye contact','Skin-to-skin','Routine matters'],items:[{t:'Why quick responses matter',tx:"When you respond quickly and consistently you are building secure attachment. This is one of the strongest predictors of healthy adult relationships."},{t:'Your face is her emotional mirror',tx:'Babies are profoundly attuned to your facial expressions from birth. When you are calm and warm she learns the world is safe.'},{t:'What separation anxiety means',tx:'Around 8-9 months many babies become clingy. This is a sign of healthy attachment - she has learned you exist when gone and wants you back.'},{t:'Building emotional regulation',tx:'You regulate her emotions for her right now through your calm voice, warm touch, and predictable responses. She internalises this over thousands of repetitions.'}]},
+  {ic:'&#129504;',col:'linear-gradient(135deg,#A78BFA,#7C3AED)',ar:'Cognitive development',sub:'How she is learning to think and understand her world.',pills:['Cause and effect','Object permanence','Pattern recognition','Exploration'],items:[{t:'Cause and effect is everything',tx:'When Gold kicks a mobile and it moves she is learning her actions have effects. This is the foundation of all reasoning and problem-solving.'},{t:'Object permanence develops slowly',tx:'Before 8 months when you hide a toy under a cloth Gold will not look for it - because for her it no longer exists. Peek-a-boo is directly teaching this.'},{t:'Routines build cognitive maps',tx:'Predictable daily routines help her brain build models of how the world works. These cognitive maps are foundational to all future learning.'},{t:'Face recognition is her first learning',tx:'Babies are born with specialised brain circuits for face recognition. By 2-3 months Gold can distinguish your face from a stranger.'}]}
+];
+
+function rTips(){
+  document.getElementById('tipsContent').innerHTML=TIPS.map(function(t,i){
+    return '<div class="tip-card" style="background:'+t.col+'" onclick="oTip('+i+')">'+'<div style="font-size:36px;margin-bottom:10px">'+t.ic+'</div>'+'<div style="font-family:Fredoka One,cursive;font-size:20px;color:white;margin-bottom:6px">'+t.ar+'</div>'+'<div style="font-size:12px;color:rgba(255,255,255,.85);font-weight:600;line-height:1.5;margin-bottom:12px">'+t.sub+'</div>'+'<div style="display:flex;flex-wrap:wrap;gap:6px">'+t.pills.map(function(p){return'<span style="background:rgba(255,255,255,.25);color:white;font-size:11px;font-weight:700;padding:4px 10px;border-radius:50px">'+p+'</span>';}).join('')+'</div></div>';
+  }).join('');
+}
+
+function oTip(i){
+  var t=TIPS[i],bc=['#4ECDC4','#FFB347','#FF6B9D','#A78BFA'];
+  document.getElementById('tpIc').innerHTML=t.ic;
+  document.getElementById('tpAr').textContent=t.ar;
+  document.getElementById('tpTt').textContent=t.ar;
+  document.getElementById('tpIt').innerHTML=t.items.map(function(item){return '<div style="background:#FAFAFA;border-radius:16px;padding:14px 16px;margin-bottom:10px;border-left:4px solid '+bc[i]+'"><div style="font-size:14px;font-weight:800;color:#2D2D2D;margin-bottom:4px">'+item.t+'</div><div style="font-size:13px;color:#666;line-height:1.6;font-weight:600">'+item.tx+'</div></div>';}).join('');
+  document.getElementById('tipMod').classList.add('show');
+}
+
+function uStats(){
+  var today=new Date().toDateString();
+  document.getElementById('sumActs').textContent=dn.filter(function(d){return d.indexOf(today)===0;}).length;
+  document.getElementById('sumMiles').textContent=Object.keys(ms).length;
+  document.getElementById('sumDays').textContent=sk.length;
+}
+
+function rSum(){
+  uStats();
+  var w=aW(),nxt=[];
+  Object.keys(MILES).forEach(function(k){MILES[k].items.forEach(function(m){if(!ms[m.id])nxt.push({n:m.n,a:m.a});});});
+  var td=Object.keys(ms).length,ta=Object.keys(MILES).reduce(function(s,k){return s+MILES[k].items.length;},0);
+  var html='<div class="sum-card"><div class="sum-ct">&#127937; Milestones progress</div>';
+  html+='<div style="background:#F5F5F5;border-radius:10px;overflow:hidden;margin-bottom:10px;height:12px"><div style="height:100%;background:linear-gradient(90deg,#A78BFA,#FF6B9D);border-radius:10px;width:'+Math.round(td/ta*100)+'%;transition:width .5s"></div></div>';
+  html+='<div style="text-align:center;font-size:13px;color:#888;font-weight:700;margin-bottom:12px">'+td+' of '+ta+' milestones reached</div>';
+  if(nxt.length){html+='<div style="font-size:13px;font-weight:800;color:#2D2D2D;margin-bottom:8px">Coming up next:</div>';nxt.slice(0,4).forEach(function(m){html+='<div class="sum-it"><div class="sum-dot"></div><div class="sum-tx"><strong>'+m.n+'</strong> <span style="color:#BBB;font-weight:600">('+m.a+')</span></div></div>';});}
+  html+='</div><div class="sum-card"><div class="sum-ct">&#129504; Focus this week</div>';
+  var fc=w<4?['Tummy time at least twice daily','Face-to-face eye contact 15 mins daily','Establish feed, song, sleep routine','Skin-to-skin time once daily']:w<8?['Build tummy time to 3-5 min sessions','Play the smile and wait game daily','Introduce a rattle for tracking','Respond to every coo she makes']:w<16?['Encourage reaching with toys just beyond reach','Supported sitting in your lap','Read a picture book together daily','Look out for the first laughs']:['Practice rolling with side-to-side movements','Introduce textured toys for sensory play','Start simple cause-and-effect toys','Practice name recognition consistently'];
+  fc.forEach(function(f){html+='<div class="sum-it"><div class="sum-dot" style="background:#4ECDC4"></div><div class="sum-tx">'+f+'</div></div>';});
+  html+='</div>';
+  document.getElementById('sumContent').innerHTML=html;
+  document.getElementById('sumWeek').textContent='Week of '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+}
+
+rToday();rMiles();rTips();uStats();
+
+// ===== WEEKLY DEVELOPMENT (Baby+ Philips Avent style) =====
+var DEV_WEEKS = {
+  1:{label:'1 week',sub:'Just arrived',senses:{title:'Senses',icon:'&#128064;',items:[{t:'Vision',ic:'&#128065;',bg:'#FFE4EF',tx:'Gold can see 20-30cm clearly - exactly the distance to your face during feeding. She prefers high-contrast black and white patterns. Her colour vision is not yet developed.'},{t:'Hearing',ic:'&#128266;',bg:'#E0FAF9',tx:'She recognises your voice from the womb. She will startle at sudden loud sounds but calm to familiar voices, especially yours. Speak and sing to her constantly.'},{t:'Touch',ic:'&#129303;',bg:'#FFF0D9',tx:'Touch is her most developed sense at birth. Skin-to-skin contact regulates her heart rate, temperature, and breathing. She loves being held close.'}]},brain:{title:'Brain & behaviour',icon:'&#129504;',items:[{t:'Reflexes',ic:'&#128118;',bg:'#EDE9FE',tx:'She is born with survival reflexes: rooting (turning toward touch near her mouth), sucking, grasping, and the Moro startle reflex. These are signs her brain is working perfectly.'},{t:'Sleep patterns',ic:'&#128164;',bg:'#E3F2FD',tx:'She sleeps 14-17 hours in 24 hours in 2-4 hour cycles. She cannot tell day from night yet. This will gradually improve over the next 3 months.'}]},body:{title:'Body & growth',icon:'&#128200;',items:[{t:'Weight',ic:'&#128170;',bg:'#E8F5E9',tx:'She may lose up to 10% of her birth weight in the first few days as she loses fluid. This is completely normal. She should regain her birth weight by 2 weeks.'},{t:'Skin',ic:'&#127774;',bg:'#FFF3E0',tx:'Her skin may be dry and peeling - this is normal. She may have spots called milia (tiny white bumps) or baby acne. Both clear on their own without treatment.'}]}},
+  2:{label:'2 weeks',sub:'Getting to know you',senses:{title:'Senses',icon:'&#128064;',items:[{t:'Vision',ic:'&#128065;',bg:'#FFE4EF',tx:'She is beginning to focus more steadily on your face. She is most attracted to the edges of shapes and high-contrast areas. Keep face-to-face time close and frequent.'},{t:'Smell',ic:'&#127808;',bg:'#E0FAF9',tx:'She can recognise your smell and will calm more quickly when she detects your scent. Your worn clothing near her (not in her sleep space) can be comforting.'}]},brain:{title:'Brain & behaviour',icon:'&#129504;',items:[{t:'Social awareness',ic:'&#128522;',bg:'#EDE9FE',tx:'She is beginning to watch your face more intently and may hold eye contact for a few seconds. This is the very beginning of her social development.'},{t:'Communication',ic:'&#128172;',bg:'#E3F2FD',tx:'Her cries are her language. She has a hunger cry, a tired cry, and a pain cry. You will begin to distinguish them over the coming days. Trust your instincts.'}]},body:{title:'Body & growth',icon:'&#128200;',items:[{t:'Weight gain',ic:'&#128170;',bg:'#E8F5E9',tx:'She should be back to her birth weight by now and gaining around 150-200g per week from here. Your midwife will monitor this at home visits.'},{t:'Umbilical cord',ic:'&#127774;',bg:'#FFF3E0',tx:'The umbilical cord stump usually falls off between 1-3 weeks. Keep it clean and dry. Fold her nappy down to avoid covering it.'}]}},
+  3:{label:'3 weeks',sub:'Growth spurt alert',senses:{title:'Senses',icon:'&#128064;',items:[{t:'Vision',ic:'&#128065;',bg:'#FFE4EF',tx:'She is tracking slow moving objects with her eyes over a short arc. Try moving a black and white card slowly from side to side and watch her eyes follow.'},{t:'Hearing',ic:'&#128266;',bg:'#E0FAF9',tx:'She is beginning to distinguish your voice from other voices. She may turn her head slightly toward the sound of your voice.'}]},brain:{title:'Brain & behaviour',icon:'&#129504;',items:[{t:'Growth spurt',ic:'&#129299;',bg:'#EDE9FE',tx:'Around 3 weeks many babies hit their first growth spurt. She may feed much more frequently, seem unsatisfied, and be fussier than usual. This lasts 2-5 days. Feed on demand.'},{t:'Evening fussiness',ic:'&#128164;',bg:'#E3F2FD',tx:'Many babies are fussiest in the early evening. This is sometimes called the witching hour. Skin-to-skin, gentle movement, and white noise can help enormously.'}]},body:{title:'Body & growth',icon:'&#128200;',items:[{t:'Gaining strength',ic:'&#128170;',bg:'#E8F5E9',tx:'During tummy time she is working hard to lift her head. You may see her strain and wobble. Every attempt is building the neck muscles she needs for every future milestone.'},{t:'Nappy output',ic:'&#128118;',bg:'#FFF3E0',tx:'At least 6 wet nappies per day confirms she is getting enough milk. Dirty nappies vary widely in breastfed babies from several per day to once every few days.'}]}},
+  4:{label:'4 weeks',sub:'One month old!',senses:{title:'Senses',icon:'&#128064;',items:[{t:'Vision',ic:'&#128065;',bg:'#FFE4EF',tx:'Her vision is improving rapidly. She can now track an object moving in a complete arc across her field of vision. She is starting to notice colour differences.'},{t:'Social smiling coming',ic:'&#128522;',bg:'#E0FAF9',tx:'The first real social smile is just around the corner. She may produce fleeting smile-like expressions now. Keep doing lots of face-to-face interaction to encourage it.'}]},brain:{title:'Brain & behaviour',icon:'&#129504;',items:[{t:'One month milestone',ic:'&#129504;',bg:'#EDE9FE',tx:'At one month her brain has already grown significantly. She is building millions of neural connections every day through every interaction, sound, and sensation she experiences.'},{t:'Alertness increasing',ic:'&#128064;',bg:'#E3F2FD',tx:'She is spending longer periods in an alert, calm, wakeful state. This is the ideal window for interaction and stimulation. Watch for her cues.'}]},body:{title:'Body & growth',icon:'&#128200;',items:[{t:'Physical growth',ic:'&#128170;',bg:'#E8F5E9',tx:'By one month she has typically grown about 2.5-4cm in length and gained 600g-1kg from birth weight. Her head circumference has also increased by about 2cm.'},{t:'Head control',ic:'&#129317;',bg:'#FFF3E0',tx:'She can briefly lift her head during tummy time. When held upright she can hold her head in line with her body for a few seconds before it bobs forward.'}]}},
+  6:{label:'6 weeks',sub:'The big social smile',senses:{title:'Senses',icon:'&#128064;',items:[{t:'The social smile',ic:'&#128522;',bg:'#FFE4EF',tx:'This is one of the most magical moments in early parenthood. Around 6 weeks Gold will give you her first real smile directly in response to your face and voice. It is not wind. It is real.'},{t:'Visual tracking',ic:'&#128065;',bg:'#E0FAF9',tx:'She can now smoothly track a moving object through a 180 degree arc. She prefers faces above all other stimuli and will actively seek out eyes to make contact with.'}]},brain:{title:'Brain & behaviour',icon:'&#129504;',items:[{t:'Social connection',ic:'&#128149;',bg:'#EDE9FE',tx:'She is becoming a social being. She responds to your voice with body movements, increased alertness, and now smiles. Every response you give to her teaches her that she matters.'},{t:'Crying peaks',ic:'&#128166;',bg:'#E3F2FD',tx:'Crying typically peaks at around 6 weeks. This is normal and temporary. If you are struggling, please ask for help. You do not have to manage this alone.'}]},body:{title:'Body & growth',icon:'&#128200;',items:[{t:'6 week check',ic:'&#128203;',bg:'#E8F5E9',tx:'This is when your 6-week postnatal check happens with your GP or doctor. They will check both you and Gold. Please mention anything that is worrying you, however small.'},{t:'Tummy time progress',ic:'&#129299;',bg:'#FFF3E0',tx:'She can now hold her head up for a few seconds during tummy time and turn it from side to side. Keep doing 3-5 minute sessions 2-3 times daily.'}]}},
+  8:{label:'8 weeks',sub:'Finding her voice',senses:{title:'Senses',icon:'&#128064;',items:[{t:'Colour vision',ic:'&#127800;',bg:'#FFE4EF',tx:'By 2 months her colour vision is developing rapidly. She can now distinguish between more colours and is noticing the world in much more visual detail than before.'},{t:'Sound preference',ic:'&#128266;',bg:'#E0FAF9',tx:'She now clearly prefers your voice to other sounds and will turn toward it. She is also beginning to distinguish between happy and sad tones of voice.'}]},brain:{title:'Brain & behaviour',icon:'&#129504;',items:[{t:'Cooing begins',ic:'&#128172;',bg:'#EDE9FE',tx:'She is starting to make cooing sounds - soft vowel sounds like "ooh" and "aah". Copy these back to her and pause. She will respond. This is her first conversation.'},{t:'Recognises you',ic:'&#128522;',bg:'#E3F2FD',tx:'By 8 weeks she clearly recognises your face and will show it with increased smiling, vocalising, and arm and leg movements when she sees you.'}]},body:{title:'Body & growth',icon:'&#128200;',items:[{t:'Second growth spurt',ic:'&#128170;',bg:'#E8F5E9',tx:'Around 6-8 weeks many babies hit another growth spurt. More frequent feeds, fussiness, and disrupted sleep for a few days is completely normal.'},{t:'Head control',ic:'&#129299;',bg:'#FFF3E0',tx:'She can now hold her head up at a 45 degree angle during tummy time. Her neck muscles are visibly stronger. Keep doing tummy time daily.'}]}},
+  12:{label:'3 months',sub:'A whole new personality',senses:{title:'Senses',icon:'&#128064;',items:[{t:'Full colour vision',ic:'&#127800;',bg:'#FFE4EF',tx:'By 3 months she can see the full colour spectrum. She is especially attracted to bright, saturated colours. Introduce colourful toys and books.'},{t:'Distance vision improving',ic:'&#128065;',bg:'#E0FAF9',tx:'She can now see clearly across a room. She will notice you as you walk in. Objects at distance are now interesting rather than just blurry shapes.'}]},brain:{title:'Brain & behaviour',icon:'&#129504;',items:[{t:'Laughing coming',ic:'&#128514;',bg:'#EDE9FE',tx:'The first real laugh is approaching. She may giggle or chuckle in response to your voice, touch, or silly faces. Try blowing raspberries on her tummy.'},{t:'Anticipation',ic:'&#129504;',bg:'#E3F2FD',tx:'She is beginning to anticipate familiar routines. She recognises the steps of a bath, a feed, or a nappy change. This shows memory is developing beautifully.'}]},body:{title:'Body & growth',icon:'&#128200;',items:[{t:'Physical milestones',ic:'&#128170;',bg:'#E8F5E9',tx:'She can hold her head steady when upright, pushes up on her forearms during tummy time, and may be starting to roll front to back. Her core is getting stronger every day.'},{t:'Hands',ic:'&#128080;',bg:'#FFF3E0',tx:'She is discovering her hands. She stares at them, brings them to her mouth, and is starting to bat at objects. Her hands are becoming tools she can use.'}]}},
+  16:{label:'4 months',sub:'Rolling and reaching',senses:{title:'Senses',icon:'&#128064;',items:[{t:'Depth perception',ic:'&#128065;',bg:'#FFE4EF',tx:'By 4 months she is developing depth perception - the ability to judge how far away objects are. This is what allows her to start reaching accurately for things.'},{t:'Sound sensitivity',ic:'&#128266;',bg:'#E0FAF9',tx:'She now turns her head toward the source of a sound quickly and accurately. She is starting to understand that sounds come from specific places in space.'}]},brain:{title:'Brain & behaviour',icon:'&#129504;',items:[{t:'Laughing!',ic:'&#128514;',bg:'#EDE9FE',tx:'She is laughing out loud now. That full belly laugh is one of the most rewarding sounds you will ever hear. She finds exaggerated expressions, sounds, and gentle physical play hilarious.'},{t:'Cause and effect',ic:'&#129504;',bg:'#E3F2FD',tx:'She is learning that her actions have effects. When she kicks a mobile it moves. When she cries you come. This is the foundation of all reasoning and problem solving.'}]},body:{title:'Body & growth',icon:'&#128200;',items:[{t:'Rolling',ic:'&#129318;',bg:'#E8F5E9',tx:'Many babies start rolling front to back around 4 months. Never leave her unattended on a raised surface. Ensure her play area is safe for rolling in any direction.'},{t:'Reaching',ic:'&#127381;',bg:'#FFF3E0',tx:'She is now reaching deliberately for objects and beginning to grasp them. This is a huge cognitive and motor leap. Offer age-appropriate toys just within reach.'}]}},
+  20:{label:'5 months',sub:'Almost sitting',senses:{title:'Senses',icon:'&#128064;',items:[{t:'Visual memory',ic:'&#128065;',bg:'#FFE4EF',tx:'She is building visual memories. She recognises familiar objects, people, and places. She may show excitement when she sees her favourite toy across the room.'},{t:'Touch exploration',ic:'&#129303;',bg:'#E0FAF9',tx:'She is touching and mouthing everything. This is how babies explore and learn about texture, temperature, shape, and weight. It is completely normal and important.'}]},brain:{title:'Brain & behaviour',icon:'&#129504;',items:[{t:'Object permanence begins',ic:'&#128269;',bg:'#EDE9FE',tx:'She is beginning to understand that objects still exist when she cannot see them. If you hide a toy under a cloth she may look for it. Peek-a-boo is teaching this concept.'},{t:'Stranger awareness',ic:'&#128558;',bg:'#E3F2FD',tx:'She may begin to show awareness of unfamiliar faces. She might stare, become quiet, or fuss with strangers. This is healthy social development, not a problem to fix.'}]},body:{title:'Body & growth',icon:'&#128200;',items:[{t:'Almost sitting',ic:'&#129312;',bg:'#E8F5E9',tx:'She is close to sitting with support. She tripod sits - supporting herself on her hands in front. Her core is building rapidly. Practice supported sitting in your lap.'},{t:'Transferring objects',ic:'&#128080;',bg:'#FFF3E0',tx:'She can now pass objects from one hand to the other. This requires significant coordination between both sides of her brain. Watch her practise with fascination.'}]}},
+  24:{label:'6 months',sub:'Halfway through the first year',senses:{title:'Senses',icon:'&#128064;',items:[{t:'Full sensory world',ic:'&#127800;',bg:'#FFE4EF',tx:'By 6 months her senses are close to adult levels of sensitivity. She sees, hears, and feels the world with remarkable richness and complexity.'},{t:'Taste ready',ic:'&#127829;',bg:'#E0FAF9',tx:'Her taste buds are ready to explore. The WHO recommends introducing solids at around 6 months. Signs of readiness: sitting with support, interest in your food, no tongue thrust reflex.'}]},brain:{title:'Brain & behaviour',icon:'&#129504;',items:[{t:'Babbling begins',ic:'&#128172;',bg:'#EDE9FE',tx:'She is now babbling with consonants - ba, ma, da, ga. Respond to every sound she makes as if it is a real conversation. She is practising the building blocks of speech.'},{t:'Memory developing',ic:'&#129504;',bg:'#E3F2FD',tx:'Her memory is now strong enough to remember faces, objects, and routines. She anticipates the steps of familiar activities. She remembers people she has not seen for days.'}]},body:{title:'Body & growth',icon:'&#128200;',items:[{t:'Sitting unaided approaching',ic:'&#129312;',bg:'#E8F5E9',tx:'Many babies can sit unaided briefly by 6 months. Some take a little longer. Keep offering supported sitting and floor time to build core strength.'},{t:'Solid foods',ic:'&#127829;',bg:'#FFF3E0',tx:'If starting solids, offer single ingredient purees or soft finger foods. Start once daily and build up gradually. Breast milk remains the primary nutrition until 12 months.'}]}}
+};
+
+var curDevWeek = 6; // Start at 6 weeks (current age)
+
+function initDevWeek(){
+  var w = Math.floor((new Date() - new Date('2026-02-05')) / (7*864e5));
+  // Find nearest week in DEV_WEEKS
+  var keys = Object.keys(DEV_WEEKS).map(Number).sort(function(a,b){return a-b;});
+  var nearest = keys[0];
+  for(var i=0;i<keys.length;i++){if(keys[i]<=w)nearest=keys[i];}
+  curDevWeek = nearest;
+}
+
+function changeDevWeek(dir){
+  var keys = Object.keys(DEV_WEEKS).map(Number).sort(function(a,b){return a-b;});
+  var idx = keys.indexOf(curDevWeek);
+  idx = Math.max(0, Math.min(keys.length-1, idx+dir));
+  curDevWeek = keys[idx];
+  rDev();
+}
+
+function rDev(){
+  var d = DEV_WEEKS[curDevWeek];
+  if(!d) return;
+  document.getElementById('devWeekLabel').textContent = d.label;
+  document.getElementById('devWeekSub').textContent = d.sub;
+  var html='';
+  ['senses','brain','body'].forEach(function(sec){
+    var s=d[sec];
+    html+='<div class="dev-section"><div class="dev-sec-title"><span>'+s.icon+'</span>'+s.title+'</div>';
+    s.items.forEach(function(item,ii){
+      var uid='dev-'+sec+'-'+ii;
+      html+='<div class="dev-item" style="cursor:pointer;touch-action:manipulation" onclick="toggleDevItem(\''+uid+'\')">'
+        +'<div class="dev-item-icon" style="background:'+item.bg+'">'+item.ic+'</div>'
+        +'<div style="flex:1"><div class="dev-item-title" style="display:flex;align-items:center;justify-content:space-between">'+item.t+'<span id="'+uid+'-tog" style="font-size:16px;color:#FFB3CC;flex-shrink:0;margin-left:8px">+</span></div>'
+        +'<div class="dev-item-text" id="'+uid+'" style="display:none">'+item.tx+'</div></div></div>';
+    });
+    html+='</div>';
+  });
+  document.getElementById('devContent').innerHTML=html;
+}
+
+// ===== FAQ =====
+var FAQS=[
+  {cat:'Feeding',q:'How often should I breastfeed?',a:'Feed on demand - usually every 1.5 to 3 hours in the early weeks, meaning 8 to 12 feeds in 24 hours. Watch Gold, not the clock. Early hunger cues are rooting, sucking her fist, and turning her head. Crying is a late cue. Frequent feeding also builds your milk supply.'},
+  {cat:'Feeding',q:'My baby is very sleepy and only feeds for a few minutes. Is this normal?',a:'Pay close attention to this. Sleepiness with very short feeds can cause poor weight gain and dehydration. Try undressing her during feeds, switching sides, and rubbing her feet to keep her alert. If she cannot stay awake for at least 10 minutes per side or is not having 6 wet nappies per day after day 4, call your paediatrician within 24 hours.'},
+  {cat:'Feeding',q:'How do I know Gold is getting enough breast milk?',a:'At least 6 wet nappies per day after day 4 is the most reliable sign. She should regain her birth weight by 2 weeks and gain 150-200g per week after that. Hearing her swallow during feeds and seeming satisfied and drowsy afterward are also good signs. When in doubt, ask your midwife to weigh her.'},
+  {cat:'Feeding',q:'My nipples are very sore. Is this normal?',a:'Some tenderness in the first week is common. However sharp, burning, or cracked pain is almost always a latch issue - not an inevitable part of breastfeeding. Gold needs a deep wide mouthful with her chin touching the breast first and her bottom lip flanged outward. A lactation consultant can usually resolve this in one session. Get help early.'},
+  {cat:'Feeding',q:'What are signs of a growth spurt?',a:'Growth spurts typically happen around 3 weeks, 6 weeks, 3 months, and 6 months. Signs include suddenly wanting to feed much more often, seeming unsatisfied after feeds that previously satisfied her, and being fussier than usual. They last 2-5 days. Feed on demand throughout.'},
+  {cat:'Feeding',q:'Should I wake Gold to feed at night?',a:'In the first 2 weeks, yes - if she sleeps more than 3-4 hours wake her to feed. This protects her weight gain and establishes your milk supply. After she has regained birth weight and your doctor is happy, you can generally let her lead on night feeds.'},
+  {cat:'Feeding',q:'Can I give water or formula?',a:'Before 6 months breast milk provides all the hydration Gold needs - no water is needed. Introducing formula before breastfeeding is well established can reduce your milk supply. If considering supplementing, discuss with your paediatrician first.'},
+  {cat:'Feeding',q:'Is it normal for feeds to take a very long time?',a:'Yes especially in the first 6 weeks. Feeds of 20-45 minutes are normal as she learns to latch and feed efficiently. As she grows stronger feeds will shorten. If every feed takes over an hour and she seems unsatisfied, see a lactation consultant about the latch.'},
+  {cat:'Feeding',q:'When should I start solid foods?',a:'WHO recommends starting solids at around 6 months. Signs of readiness: she can sit with support, has lost the tongue thrust reflex, shows interest in food, and can move food to the back of her mouth. Breast milk remains the primary nutrition until 12 months.'},
+  {cat:'Feeding',q:'How do I know if my baby has colic?',a:'Colic is defined as crying more than 3 hours per day on more than 3 days per week for more than 3 weeks in an otherwise healthy baby. It typically peaks at 6 weeks and resolves by 3-4 months. Try feeding, winding, skin-to-skin, white noise, and gentle movement. Please ask for support if you are struggling.'},
+  {cat:'Sleep',q:'How much should a newborn sleep?',a:'Newborns sleep 14-17 hours in 24 hours but in short 2-4 hour cycles. They cannot tell day from night yet - that circadian rhythm develops gradually over 3 months. Sleep whenever Gold sleeps, however brief. In the early weeks survival sleep is the only goal.'},
+  {cat:'Sleep',q:'Is it safe for Gold to sleep on her back?',a:'Yes - back sleeping is the safest position for all babies under 12 months and significantly reduces the risk of SIDS. Always use a firm flat mattress with no pillows, bumpers, or loose bedding. A fitted sheet and wearable sleep sack are all she needs.'},
+  {cat:'Sleep',q:'Why will Gold only sleep on me?',a:'This is biologically normal. Newborns spent 9 months inside you - your heartbeat, warmth, smell, and movement are the most regulating things in her world. Contact napping is developmentally appropriate. To transfer her, wait for deep sleep: limp limbs, heavy breathing, slack jaw. Move slowly.'},
+  {cat:'Sleep',q:'When will she sleep through the night?',a:'Most babies do not consistently sleep 5-6 hour stretches until 4-6 months, and many take longer. Night waking is biologically normal - her stomach is tiny and she genuinely needs night feeds. Be patient with both of you. It does end.'},
+  {cat:'Sleep',q:'What is a safe sleep environment?',a:'Firm flat surface, fitted sheet only, no pillows, duvets, bumpers, or soft toys in the sleep space. Back sleeping always. Room temperature 16-20 degrees C. A wearable sleep sack instead of blankets. Darkness for night sleep, natural light for daytime naps to help establish her body clock.'},
+  {cat:'Sleep',q:'Should I follow a sleep schedule?',a:'In the first 6-8 weeks rigid schedules rarely work - newborns are governed by hunger and development not the clock. A loose rhythm of feed, brief awake time, sleep can help signal patterns. A consistent bedtime routine from around 6-8 weeks - bath, feed, song, sleep - is where gentle habits can begin.'},
+  {cat:'Sleep',q:'What is the difference between a nap and night sleep?',a:'Help Gold learn the difference by keeping daytime naps in a lighter, noisier environment and night sleep in a dark, quiet room. Do not rush in at the first sound at night - give her a moment to resettle herself. Over weeks she will begin to understand the difference.'},
+  {cat:'Development',q:'When will Gold smile for the first time?',a:'Social smiling - a smile directly in response to your face or voice - typically begins between 6-8 weeks. You may see fleeting reflex smiles earlier. Spend lots of face-to-face time at 20-30cm, make exaggerated expressions, and talk and sing warmly. When she smiles, pause and wait. That exchange is her first real conversation.'},
+  {cat:'Development',q:'What milestones should I expect at 4-6 weeks?',a:'At this age Gold should be lifting her head briefly during tummy time, tracking a slow moving object with her eyes, startling at sudden sounds, making sustained eye contact, and showing the beginnings of social smiling. Every baby develops at her own pace - these are guides not deadlines.'},
+  {cat:'Development',q:'How much tummy time does she need?',a:'Start with 2-3 short sessions of 1-2 minutes daily and build gradually. By 3 months aim for 30 minutes total spread across the day. Tummy time builds the neck, shoulder, and core strength she needs for rolling, sitting, and crawling. Do it when she is alert and content.'},
+  {cat:'Development',q:'Is it normal for her to cry a lot?',a:'Crying peaks at around 6 weeks and reduces after that. A baby crying more than 3 hours per day on more than 3 days per week for more than 3 weeks is sometimes described as colic. Try feeding, winding, skin-to-skin, rocking, and white noise. If you are struggling, please ask for help.'},
+  {cat:'Development',q:'When should I be worried about development?',a:'Trust your instincts. If Gold does not startle at loud sounds, does not track a moving face by 6-8 weeks, shows no social smiling by 8-10 weeks, does not respond to your voice, or seems unusually stiff or floppy - mention it at her next check or call earlier. Early concerns raised early are always the right call.'},
+  {cat:'Development',q:'How do I stimulate my newborn?',a:'The best stimulation is you. Talk, sing, narrate your day, make eye contact, copy her expressions, and respond to her coos. Skin-to-skin, gentle massage, and tummy time are also excellent. Expensive toys are not needed. Your face, voice, and responsive attention are the most powerful stimulation there is.'},
+  {cat:'Development',q:'When will she recognise me?',a:'She recognised your voice from the womb. She will recognise your face within the first few weeks and by 2-3 months will show clear preference for you with smiling, calming, and excitement when she sees you. By 3 months she will also recognise close family members she sees regularly.'},
+  {cat:'Health',q:'How do I know if Gold has a fever?',a:'A temperature of 38 degrees C or above is a fever. In babies under 3 months any fever is a medical emergency - go to your doctor or emergency room immediately. Do not wait. Use an ear or rectal thermometer for accuracy. Forehead strips and touch are not reliable.'},
+  {cat:'Health',q:'What is normal newborn poo?',a:'First days: dark sticky meconium. By day 3-4: greenish-yellow transition stools. Breastfed babies then have mustardy yellow, loose, seedy poo. Frequency varies hugely - some poo after every feed, others once every few days. Both can be normal. Watery, mucousy, or bloody poo should be checked by a doctor.'},
+  {cat:'Health',q:'How do I treat nappy rash?',a:'Change nappies frequently and keep the area clean and dry. Apply a thick zinc oxide barrier cream at every change. Allow nappy-free time when possible. If the rash is bright red, has raised edges, or does not improve in 2-3 days, see your doctor - it may be a fungal infection needing antifungal cream.'},
+  {cat:'Health',q:'When does Gold get vaccinations?',a:'In Nigeria vaccinations begin at birth: BCG, Hepatitis B, and OPV0. Then at 6, 10, and 14 weeks: DTP, Hib, Hep B, PCV, OPV, and Rotavirus. Keep her vaccination card safe - it is a lifelong health record. Mild fussiness and temperature after vaccines is normal and temporary.'},
+  {cat:'Health',q:'What is jaundice and should I be worried?',a:'Newborn jaundice - yellowing of skin and eyes - is common and usually appears on day 2-3. Mild jaundice in a healthy feeding baby often resolves by 2 weeks. Jaundice within 24 hours of birth, spreading to the tummy and legs, or with poor feeding or extreme sleepiness needs immediate medical attention.'},
+  {cat:'Health',q:'My baby has a blocked nose and snuffles. What should I do?',a:'Mild snuffling is very common in newborns as their nasal passages are tiny. Saline nasal drops from the pharmacy can help clear congestion. A cool-mist humidifier also helps. If she has a fever, is refusing feeds, breathing very rapidly, or her nostrils are flaring with each breath, see a doctor promptly.'},
+  {cat:'Health',q:'When should I call a doctor?',a:'Call immediately if: temperature above 38C in a baby under 3 months, she seems unusually difficult to wake, refuses all feeds for more than 8 hours, has a high-pitched or unusual cry, has a blue or very pale tinge to lips or skin, or if something just feels wrong. Trust your instincts always.'},
+  {cat:'Health',q:'Is it normal for her belly button to look strange?',a:'The umbilical cord stump dries and falls off within 1-3 weeks. Keep it clean and dry, fold the nappy below it, and do not pull it. Once it falls off the belly button area heals quickly. Signs of infection: redness spreading onto the skin, swelling, discharge, or a bad smell. See a doctor if you notice these.'},
+  {cat:'Mum',q:'Is it normal to feel completely overwhelmed?',a:'Completely and entirely normal. The first weeks are physically exhausting, emotionally intense, and unlike anything you prepared for. Feeling overwhelmed does not mean you are failing. Lower your expectations of everything except feeding Gold and keeping yourself alive. Accept every offer of help. You are doing better than you think.'},
+  {cat:'Mum',q:'What is the baby blues and when does it pass?',a:'Baby blues affect up to 80% of new mothers - tearfulness, mood swings, and anxiety in the first 1-2 weeks after birth, caused by dramatic hormonal shifts. It typically peaks around day 3-5 and resolves by 2 weeks. If low mood or feeling disconnected persists beyond 2 weeks or feels severe, speak to your doctor. Postnatal depression is real and very treatable.'},
+  {cat:'Mum',q:'How do I take care of myself while breastfeeding?',a:'Breastfeeding burns around 400-500 extra calories per day and depletes key nutrients. Eating enough is not optional - it is essential. Stay well hydrated. Continue your prenatal vitamins or a postnatal supplement. Your body is doing extraordinary work and needs to be fuelled accordingly.'},
+  {cat:'Mum',q:'When is it safe to exercise after birth?',a:'Light walking can begin as soon as you feel able. Gentle pelvic floor exercises can start from day one if comfortable. For most vaginal births more active exercise is appropriate from around 6 weeks. After a caesarean wait for medical clearance - usually 8-12 weeks. Stop if you experience pain, heavy bleeding, or pelvic pressure.'},
+  {cat:'Mum',q:'How do I survive the night feeds?',a:'Sleep in shifts with your partner if possible - even 3-4 unbroken hours makes a real difference. Keep a feed station set up so you do not have to get up fully. Keep lights very dim at night. And hold onto this truth: every night that passes is one fewer night of this particular phase. It does end.'},
+  {cat:'Mum',q:'My baby cries and I cannot always work out why. Am I failing?',a:'No. Absolutely not. Even experienced parents cannot always identify why a baby cries. Try the sequence: feed, wind, nappy, temperature, stimulation, tiredness. Sometimes none of these is the answer and she just needs to be held. This does not mean you are doing something wrong. It means she is a baby.'},
+  {cat:'Mum',q:'Is it normal to not feel an instant bond with my baby?',a:'Yes. Many mothers do not feel an immediate overwhelming bond and this is completely normal. Bonding is a process, not an instant event. It grows through the daily acts of feeding, holding, talking, and responding. If you feel persistently detached or unable to feel warmth toward your baby, please speak to your doctor.'},
+  {cat:'Mum',q:'How do I know if I have postnatal depression?',a:'Postnatal depression is more than baby blues. Signs include persistent low mood lasting more than 2 weeks, inability to enjoy things you usually enjoy, feeling detached from your baby, overwhelming anxiety, difficulty sleeping even when Gold sleeps, or thoughts of harming yourself. Please speak to your doctor - it is very common and very treatable.'},
+];
+
+var activeFaqCat='All';
+var FAQ_CATS=['All','Feeding','Sleep','Development','Health','Mum'];
+var catColors={Feeding:'#FCE4EC',Sleep:'#F3E5F5',Development:'#E3F2FD',Health:'#E8F5E9',Mum:'#FFF3E0'};
+var catText={Feeding:'#C2185B',Sleep:'#7B1FA2',Development:'#1565C0',Health:'#2E7D32',Mum:'#E65100'};
+
+function renderFAQCats(){
+  document.getElementById('faqCats').innerHTML=FAQ_CATS.map(function(c){
+    return '<button class="fchip'+(c===activeFaqCat?' active':'')+'" onclick="setFaqCat(\"'+c+'\")">'+c+'</button>';
+  }).join('');
+}
+
+function setFaqCat(c){activeFaqCat=c;renderFAQCats();filterFAQ(document.getElementById('faqQ').value);}
+
+function filterFAQ(s){
+  var q=(s||'').toLowerCase();
+  var f=FAQS.filter(function(x){return (activeFaqCat==='All'||x.cat===activeFaqCat)&&(!q||x.q.toLowerCase().includes(q)||x.a.toLowerCase().includes(q));});
+  if(!f.length){document.getElementById('faqList').innerHTML='<div style="text-align:center;padding:30px;color:#BBB;font-weight:700">No results found</div>';return;}
+  document.getElementById('faqList').innerHTML=f.map(function(x,i){
+    return '<div class="faq-item"><button class="faq-q" onclick="tFAQ('+i+')">'
+      +'<div><span class="faq-badge" style="background:'+(catColors[x.cat]||'#F0F0F0')+';color:'+(catText[x.cat]||'#888')+'">'+x.cat+'</span>'
+      +'<div class="faq-qtext">'+x.q+'</div></div>'
+      +'<span class="faq-tog" id="fqt-'+i+'">+</span>'
+      +'</button><div class="faq-ans" id="fqa-'+i+'">'+x.a+'</div></div>';
+  }).join('');
+}
+
+function tFAQ(i){
+  var a=document.getElementById('fqa-'+i),t=document.getElementById('fqt-'+i);
+  var o=a.style.display==='block';
+  a.style.display=o?'none':'block';
+  t.textContent=o?'+':'-';
+  t.classList.toggle('open',!o);
+}
+
+
+function toggleDevItem(uid){
+  var el=document.getElementById(uid),tog=document.getElementById(uid+'-tog');
+  if(!el)return;
+  var open=el.style.display==='block';
+  el.style.display=open?'none':'block';
+  if(tog){tog.textContent=open?'+':'-';tog.style.color=open?'#FFB3CC':'#FF6B9D';}
+}
+
+document.querySelectorAll('button').forEach(function(b){
+  if(!b.getAttribute('type')) b.setAttribute('type','button');
+  b.style.pointerEvents='auto';
+});
+
+initDevWeek();
+renderFAQCats();
+filterFAQ('');
+
+</script>
+</body>
+</html>
